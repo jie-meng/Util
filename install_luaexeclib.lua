@@ -18,15 +18,16 @@ if not idx then
 end
 
 local first_dir = util.splitPathname(string.sub(package.path, 1, idx-1))
-print('Remove old luaexeclib files from path: ' .. first_dir)
-util.pathRemoveAll(first_dir)
-
+-- first_dir is shared with other lua modules, never remove it
 print('Copy new luaexeclib files to path: ' .. first_dir)
 local files = util.findFilesInDirRecursively(util.currentPath() .. '/luaexeclib')
 for _, v in ipairs(files) do
     local dest = util.strReplace(v, util.currentPath() .. '/luaexeclib', first_dir)
     if forceCopyFile(v, dest) then
         print(string.format('Copy "%s"  ---->  "%s"', v, dest))
+    else
+        print(string.format('Copy "%s" to "%s" failed, check write permission.', v, dest))
+        os.exit(-1)
     end
 end
 
