@@ -4,11 +4,12 @@
 #ifdef _PLATFORM_WINDOWS_
 #include <io.h>
 #include <direct.h>
-#include <Shlwapi.h>
+#include <shlwapi.h>
 #endif
 #ifdef _PLATFORM_UNIX_
 #include <unistd.h>
 #include <dirent.h>
+#include <ftw.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #ifdef __APPLE__
@@ -453,35 +454,89 @@ bool isPathEmpty(const std::string& path)
     return ::PathIsDirectoryEmptyA(path.c_str());
 #endif
 #ifdef _PLATFORM_UNIX_
-    if (!pathRemove(path))
+    DIR* pdir = ::opendir(path.c_str());
+    if (!pdir)
         return false;
 
-    mkDir(path);
-    return true;
+    bool empty = true;
+    struct dirent* pdirent = 0;
+    while (empty && (pdirent = ::readdir(pdir)) != 0)
+    {
+        std::string name(pdirent->d_name);
+        if (name != "." && name != "..")
+            empty = false;
+    }
+    ::closedir(pdir);
+    return empty;
 #endif
 }
 
-void pathRemoveAll(const std::string& path)
+namespace
 {
-    if (!isPathExists(path))
+
+#ifdef _PLATFORM_WINDOWS_
+void removeTree(const std::string& path)
+{
+    DWORD attr = ::GetFileAttributesA(path.c_str());
+    if (INVALID_FILE_ATTRIBUTES == attr)
         return;
 
-    if (isPathFile(path))
+    if (attr & FILE_ATTRIBUTE_READONLY)
+        ::SetFileAttributesA(path.c_str(), attr & ~FILE_ATTRIBUTE_READONLY);
+
+    if (!(attr & FILE_ATTRIBUTE_DIRECTORY))
     {
-        ::remove(path.c_str());
+        ::DeleteFileA(path.c_str());
         return;
     }
 
-    if (isPathDir(path))
+    //do not follow junctions and directory symlinks
+    if (!(attr & FILE_ATTRIBUTE_REPARSE_POINT))
     {
-#ifdef _PLATFORM_WINDOWS_
-        std::string cmd = std::string("rd /s /q \"") + path + "\"";
+        WIN32_FIND_DATAA data;
+        HANDLE hfind = ::FindFirstFileA((path + "\\*").c_str(), &data);
+        if (INVALID_HANDLE_VALUE != hfind)
+        {
+            do
+            {
+                std::string name(data.cFileName);
+                if (name != "." && name != "..")
+                    removeTree(path + "\\" + name);
+            } while (::FindNextFileA(hfind, &data));
+            ::FindClose(hfind);
+        }
+    }
+
+    ::RemoveDirectoryA(path.c_str());
+}
 #endif
 #ifdef _PLATFORM_UNIX_
-        std::string cmd = std::string("rm -rf \"") + path + "\"";
+int removeTreeEntry(const char* path, const struct stat*, int, struct FTW*)
+{
+    //always continue, remove as much as possible
+    ::remove(path);
+    return 0;
+}
+
+void removeTree(const std::string& path)
+{
+    //FTW_PHYS: do not follow symlinks
+    ::nftw(path.c_str(), removeTreeEntry, 16, FTW_DEPTH | FTW_PHYS);
+}
 #endif
-        ::system(cmd.c_str());
-    }
+
+} // namespace
+
+void pathRemoveAll(const std::string& path)
+{
+    //refuse root, "." and "..", as "rm -rf" does
+    std::string trimmed = strTrimRightEx(strReplaceAll(path, "\\", "/"), "/");
+    std::string::size_type pos = trimmed.rfind('/');
+    std::string name = (std::string::npos == pos) ? trimmed : trimmed.substr(pos + 1);
+    if (name.empty() || name == "." || name == "..")
+        return;
+
+    removeTree(path);
 }
 
 bool pathRemove(const std::string& path)

@@ -20,6 +20,7 @@ public:
     void testMkDir();
     void testCopyFullPath();
     void testCopyTree();
+    void testRemoveAll();
 protected:
     virtual void setUp();
     virtual void tearDown();

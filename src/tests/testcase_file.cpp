@@ -19,6 +19,7 @@ void TestCaseFile::registerTestFunctions()
     REGISTER_TEST_FUNCTION(TestCaseFile, testMkDir)
     REGISTER_TEST_FUNCTION(TestCaseFile, testCopyFullPath)
     REGISTER_TEST_FUNCTION(TestCaseFile, testCopyTree)
+    REGISTER_TEST_FUNCTION(TestCaseFile, testRemoveAll)
 }
 
 void TestCaseFile::setUp()
@@ -278,4 +279,21 @@ void TestCaseFile::testCopyTree()
     assertTrue(isPathDir(currentPath() + "/" + kTempDirName + "/cpsrc"), ASSERT_POSITION);
     assertTrue(isPathFile(currentPath() + "/" + kTempDirName + "/cpsrc/main.cpp"), ASSERT_POSITION);
     assertTrue(isPathFile(currentPath() + "/" + kTempDirName + "/cpsrc/util/base.hpp"), ASSERT_POSITION);
+}
+
+void TestCaseFile::testRemoveAll()
+{
+    //shell metacharacters must be treated literally
+    string dir = kTempDirName + "/a $(touch " + kTempDirName + "_injected) b";
+    assertTrue(mkFullDir(dir + "/sub"), ASSERT_POSITION);
+    assertTrue(writeTextFile(dir + "/sub/file", "content"), ASSERT_POSITION);
+    pathRemoveAll(dir);
+    assertFalse(isPathExists(dir), ASSERT_POSITION);
+    assertFalse(isPathExists(kTempDirName + "_injected"), ASSERT_POSITION);
+    assertTrue(isPathEmpty(kTempDirName), ASSERT_POSITION);
+
+    //"." and ".." are refused
+    assertTrue(writeTextFile(kTempDirName + "/keep", "content"), ASSERT_POSITION);
+    pathRemoveAll(kTempDirName + "/.");
+    assertTrue(isPathFile(kTempDirName + "/keep"), ASSERT_POSITION);
 }
