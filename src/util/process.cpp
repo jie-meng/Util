@@ -210,7 +210,7 @@ struct Process::ProcessImpl
             memset(buf, 0, sizeof(buf));
             if(!::ReadFile(stdout_read_pipe_, buf, sizeof(buf), &read, NULL))
                 break;
-            std::string read_str(buf);
+            std::string read_str(buf, read);
             if (strContains(read_str, kUtilProcessPipeKill))
                 break;
 
@@ -231,7 +231,7 @@ struct Process::ProcessImpl
             memset(buf, 0, sizeof(buf));
             if(!::ReadFile(stderr_read_pipe_, buf, sizeof(buf), &read, NULL))
                 break;
-            std::string read_str(buf);
+            std::string read_str(buf, read);
             if (strContains(read_str, kUtilProcessPipeKill))
                 break;
 
@@ -433,14 +433,17 @@ struct Process::ProcessImpl
                 if (input)
                 {
                     close(input_pipe_[0]);
+                    input_pipe_[0] = 0;
                 }
 
                 if (output)
                 {
                     close(output_pipe_[1]);
+                    output_pipe_[1] = 0;
                     read_output_thread_.start();
 
                     close(error_pipe_[1]);
+                    error_pipe_[1] = 0;
                     read_error_thread_.start();
                 }
             }
@@ -545,7 +548,7 @@ struct Process::ProcessImpl
                 break;
             }
 
-            output_func_(std::string(buf));
+            output_func_(std::string(buf, len));
         }
     }
 
@@ -565,7 +568,7 @@ struct Process::ProcessImpl
                 break;
             }
 
-            output_func_(std::string(buf));
+            output_func_(std::string(buf, len));
         }
     }
 
