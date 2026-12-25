@@ -153,7 +153,7 @@ void TestCaseThread::lockThread0()
 {
     for (int i=0; i<10; ++i)
     {
-        lock0_.wait();
+        lock0_.wait(false);
         lockStr_ += "0";
         msleep(10);
         lock1_.notify();
@@ -164,7 +164,7 @@ void TestCaseThread::lockThread1()
 {
     for (int i=0; i<10; ++i)
     {
-        lock1_.wait();
+        lock1_.wait(false);
         lockStr_ += "1";
         msleep(10);
         lock0_.notify();
@@ -204,7 +204,7 @@ void TestCaseThread::testLockTimedWait()
     assertTrue(td.start(), ASSERT_POSITION);
     msleep(400);
     assertEquals<int>(0, number_, ASSERT_POSITION);
-    msleep(2200);
+    td.join();
     assertEquals<int>(1, number_, ASSERT_POSITION);
 
     number_ = 0;
@@ -213,7 +213,7 @@ void TestCaseThread::testLockTimedWait()
     msleep(600);
     assertEquals<int>(0, number_, ASSERT_POSITION);
     lock2_.notify();
-    msleep(300);
+    td1.join();
     assertEquals<int>(1, number_, ASSERT_POSITION);
 
     //printLine("\n>>>>> " + toString(getCurrentMiliseconds()));
@@ -233,7 +233,7 @@ void TestCaseThread::testLockNoReset()
     lock3_.notify();
     Thread td(std::bind(&TestCaseThread::lockThread2, this));
     assertTrue(td.start(), ASSERT_POSITION);
-    msleep(300);
+    td.join();
     assertEquals(1, number_, ASSERT_POSITION);
 }
 

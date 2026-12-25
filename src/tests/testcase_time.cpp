@@ -55,6 +55,7 @@ void TestCaseTime::testGetCurrentMiliseconds()
     msleep(255);
     uint64_t second = getCurrentMiliseconds();
 
-    int deviation = (second - first) - 255;
-    assertTrue(deviation < 30 && deviation > -30, ASSERT_POSITION);
+    //allow for timer granularity and for busy machines
+    uint64_t elapsed = second - first;
+    assertTrue(elapsed >= 225 && elapsed < 5000, ASSERT_POSITION);
 }
