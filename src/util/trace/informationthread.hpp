@@ -14,7 +14,7 @@ class InformationThread
 public:
     explicit InformationThread(bool listener_sync);
     ~InformationThread();
-    inline bool start() { return thread_.start(); }
+    bool start();
     void stop();
     void queueMsg(Information* pinfo);
     inline bool isRunning() const { return is_running_; }
@@ -28,7 +28,7 @@ public:
 private:
     friend unsigned int threadFunc(void* param);
 private:
-    inline void waitForKey() { if (!key_) lock_.wait(); }
+    inline void waitForKey() { if (!key_) lock_.wait(false); }
     inline void resetKey() { key_ = false; }
     inline void setKey() { key_ = true; lock_.notify(); }
     Information* popMsg();
@@ -42,8 +42,8 @@ private:
     typedef std::deque<Information*> InformationQueue;
 
     util::Thread thread_;
-    bool is_running_;
-    bool key_;
+    std::atomic<bool> is_running_;
+    std::atomic<bool> key_;
     bool listener_sync_;
     PInfoListenerList pinfo_listener_list;
     InformationQueue msg_queqe_;

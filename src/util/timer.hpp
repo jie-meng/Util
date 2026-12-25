@@ -20,7 +20,11 @@ public:
             return true;
         delay_ = delay;
         period_ = period;
-        return WorkerThread::start();
+        //set before the thread starts, otherwise an immediate stop() would be overwritten
+        run_ = true;
+        if (!WorkerThread::start())
+            run_ = false;
+        return run_;
     }
     inline void stop() { run_ = false; join(); }
     inline size_t getPeriod() { return period_; }
@@ -29,7 +33,6 @@ public:
 protected:
     virtual void run()
     {
-        run_  = true;
         msleep(delay_);
         while (run_)
         {
@@ -41,7 +44,7 @@ protected:
 private:
     size_t delay_;
     size_t period_;
-    bool run_;
+    std::atomic<bool> run_;
 private:
     DISALLOW_COPY_AND_ASSIGN(Timer)
 };

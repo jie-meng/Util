@@ -2,6 +2,7 @@
 #define UTIL_THREAD_HPP
 
 #include "base.hpp"
+#include <atomic>
 #include <vector>
 #include <deque>
 
@@ -44,6 +45,8 @@ class Lock
 public:
     Lock();
     ~Lock();
+    //reset: discard notifications sent before this call.
+    //Pass false when the notification may arrive before waiting starts.
     void wait(bool reset = true);
     bool timedWait(size_t ms, bool reset = true);
     void notify();
@@ -104,7 +107,7 @@ public:
 protected:
     virtual void msgProc(MsgPtr pmsg) = 0;
 private:
-    inline void waitForKey() { if (!key_) lock_.wait(); }
+    inline void waitForKey() { if (!key_) lock_.wait(false); }
     inline void resetKey() { key_ = false; }
     inline void setKey() { key_ = true; lock_.notify(); }
     inline MsgPtr popMsg()
@@ -126,8 +129,8 @@ private:
 private:
     UtilAutoPtr<Thread> pthread_;
     std::deque<MsgPtr> msg_queqe_;
-    bool is_running_;
-    bool key_;
+    std::atomic<bool> is_running_;
+    std::atomic<bool> key_;
     Lock lock_;
     Lock start_lock_;
     Mutex mutex_;
@@ -157,7 +160,7 @@ bool MsgThread<T>::start()
     if (!pthread_->start())
         return false;
     
-    start_lock_.wait();
+    start_lock_.wait(false);
     return true;
 }
 

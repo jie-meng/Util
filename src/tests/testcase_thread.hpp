@@ -20,6 +20,8 @@ public:
     void testLock();
     void testLockTimedWait();
     void testLockNoReset();
+    void testMutexRecursive();
+    void testMsgThreadRestart();
 protected:
     virtual void setUp();
     virtual void tearDown();

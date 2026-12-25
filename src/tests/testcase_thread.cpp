@@ -15,6 +15,8 @@ void TestCaseThread::registerTestFunctions()
     REGISTER_TEST_FUNCTION(TestCaseThread, testLock)
     REGISTER_TEST_FUNCTION(TestCaseThread, testLockTimedWait)
     REGISTER_TEST_FUNCTION(TestCaseThread, testLockNoReset)
+    REGISTER_TEST_FUNCTION(TestCaseThread, testMutexRecursive)
+    REGISTER_TEST_FUNCTION(TestCaseThread, testMsgThreadRestart)
 }
 
 void TestCaseThread::setUp()
@@ -232,4 +234,24 @@ void TestCaseThread::testLockNoReset()
     assertTrue(td.start(), ASSERT_POSITION);
     msleep(300);
     assertEquals(1, number_, ASSERT_POSITION);
+}
+
+
+void TestCaseThread::testMutexRecursive()
+{
+    Synchronize sc(mutex_);
+    Synchronize sc1(mutex_);
+}
+
+void TestCaseThread::testMsgThreadRestart()
+{
+    //used to hang when start notification arrived before waiting
+    for (int i=0; i<2000; ++i)
+    {
+        MsgProcessThread td;
+        assertTrue(td.start(), ASSERT_POSITION);
+        td.queueMsg(MsgProcessThread::MsgPtr(new int(i)));
+        td.stop();
+        assertEquals<int>(1, td.vec.size(), ASSERT_POSITION);
+    }
 }

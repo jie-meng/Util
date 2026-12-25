@@ -10,7 +10,6 @@ unsigned int threadFunc(void* param)
 {
     InformationThread* pinfo_thread = (InformationThread*)param;
 
-    pinfo_thread->is_running_ = true;
     while (pinfo_thread->is_running_)
     {
         pinfo_thread->waitForKey();
@@ -48,6 +47,21 @@ InformationThread::InformationThread(bool listener_sync) :
 InformationThread::~InformationThread()
 {
     stop();
+}
+
+bool InformationThread::start()
+{
+    if (is_running_)
+        return false;
+
+    //set before the thread starts, so messages queued right after start() are not dropped
+    is_running_ = true;
+    if (!thread_.start())
+    {
+        is_running_ = false;
+        return false;
+    }
+    return true;
 }
 
 void InformationThread::stop()

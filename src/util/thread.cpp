@@ -6,7 +6,7 @@
 #ifdef _PLATFORM_UNIX_
 #include <unistd.h>
 #include <pthread.h>
-#include <semaphore.h>
+#include <time.h>
 #ifdef _ANDROID_
 #include <thread_db.h>
 #endif
@@ -159,27 +159,6 @@ unsigned int Thread::threadFunc(void* param)
 
 #ifdef _PLATFORM_UNIX_
 
-#ifdef __APPLE__
-
-void timedwait_notify_tdfunc(sem_t* sem, size_t ms, int* ptimeout)
-{
-    msleep(ms);
-    *ptimeout = -1;
-    ::sem_post(sem);
-}
-
-int sem_timedwait(sem_t* sem, size_t ms)
-{    
-    int timeout = 0;
-    Thread td(UtilBind(timedwait_notify_tdfunc, sem, ms, &timeout));
-    td.start();
-    ::sem_wait(sem);
-    td.kill();
-    return timeout;
-}
-
-#endif    
-
 void sleep(size_t s)
 {
     ::sleep(s);
@@ -203,13 +182,12 @@ struct Mutex::MutexData
 Mutex::Mutex() :
     pdata_(new MutexData())
 {
-#ifdef __APPLE__
-    ::pthread_mutex_init(&pdata_->mutex_, NULL);
-#else
+    //recursive, same as Windows mutex
     pthread_mutexattr_t mattr;
-    pthread_mutexattr_settype(&mattr,PTHREAD_MUTEX_RECURSIVE_NP);
+    ::pthread_mutexattr_init(&mattr);
+    ::pthread_mutexattr_settype(&mattr, PTHREAD_MUTEX_RECURSIVE);
     ::pthread_mutex_init(&pdata_->mutex_, &mattr);
-#endif
+    ::pthread_mutexattr_destroy(&mattr);
 }
 Mutex::~Mutex()
 {
@@ -226,59 +204,54 @@ void Mutex::unlock()
      ::pthread_mutex_unlock(&pdata_->mutex_);
 }
 
+//Same semantics as Windows auto-reset event: notify() is remembered until one wait consumes it.
+//pthread is used instead of std::condition_variable because Thread::kill() may cancel a waiting thread,
+//and std::condition_variable::wait can be noexcept, which would terminate the process.
 struct Lock::LockData
 {
-#ifdef __APPLE__
-    sem_t* psem_;
-#else
-    sem_t sem_;
-#endif
-    bool notify_;
+    pthread_mutex_t mutex_;
+    pthread_cond_t cond_;
+    bool notified_;
 };
+
+namespace
+{
+
+class PthreadMutexGuard
+{
+public:
+    explicit PthreadMutexGuard(pthread_mutex_t& mutex) : mutex_(mutex) { ::pthread_mutex_lock(&mutex_); }
+    ~PthreadMutexGuard() { ::pthread_mutex_unlock(&mutex_); }
+private:
+    pthread_mutex_t& mutex_;
+private:
+    DISALLOW_COPY_AND_ASSIGN(PthreadMutexGuard)
+};
+
+} // namespace
 
 Lock::Lock() :
     pdata_(new LockData())
 {
-#ifdef __APPLE__
-    std::string name = strFormat("sem_%d", this);
-    ::sem_unlink(name.c_str()); //check?
-    pdata_->psem_ = ::sem_open(name.c_str(), O_CREAT, O_RDWR, 0);
-#else
-    ::sem_init(&pdata_->sem_, 0, 0);
-#endif
+    ::pthread_mutex_init(&pdata_->mutex_, NULL);
+    ::pthread_cond_init(&pdata_->cond_, NULL);
+    pdata_->notified_ = false;
 }
 
 Lock::~Lock()
 {
-#ifdef __APPLE__
-    ::sem_close(pdata_->psem_);
-#else
-    ::sem_destroy(&pdata_->sem_);
-#endif
+    ::pthread_cond_destroy(&pdata_->cond_);
+    ::pthread_mutex_destroy(&pdata_->mutex_);
 }
 
 void Lock::wait(bool reset)
 {
-    pdata_->notify_ = false;
+    PthreadMutexGuard guard(pdata_->mutex_);
     if (reset)
-    {
-        while(!pdata_->notify_)
-        {
-#ifdef __APPLE__
-            ::sem_wait(pdata_->psem_);
-#else
-            ::sem_wait(&pdata_->sem_);
-#endif
-        }
-    }
-    else
-    {
-#ifdef __APPLE__
-        ::sem_wait(pdata_->psem_);
-#else
-        ::sem_wait(&pdata_->sem_);
-#endif
-    }
+        pdata_->notified_ = false;
+    while (!pdata_->notified_)
+        ::pthread_cond_wait(&pdata_->cond_, &pdata_->mutex_);
+    pdata_->notified_ = false;
 }
 
 bool Lock::timedWait(size_t ms, bool reset)
@@ -287,55 +260,43 @@ bool Lock::timedWait(size_t ms, bool reset)
     if (clock_gettime(CLOCK_REALTIME, &ts) < 0)
         return false;
 
-    ts.tv_sec += (ms / 1000);
-    ts.tv_nsec += ((ms % 1000) * 1000 * 1000);
-    ts.tv_sec += ts.tv_nsec / 1e+9; // Nanoseconds [0 .. 999999999]
-    ts.tv_nsec = ts.tv_nsec % (int)1e+9;
+    ts.tv_sec += ms / 1000;
+    ts.tv_nsec += (ms % 1000) * 1000 * 1000;
+    if (ts.tv_nsec >= 1000000000L)
+    {
+        ts.tv_sec += 1;
+        ts.tv_nsec -= 1000000000L;
+    }
 
-    pdata_->notify_ = false;
+    PthreadMutexGuard guard(pdata_->mutex_);
     if (reset)
-    {
-        int ret(0);
-        while(!pdata_->notify_ && 0 == ret)
-        {
-#ifdef __APPLE__
-            ret = sem_timedwait(pdata_->psem_, ms);
-#else
-            ret = sem_timedwait(&pdata_->sem_, &ts);
-#endif
-        }
+        pdata_->notified_ = false;
+    int ret(0);
+    while (!pdata_->notified_ && 0 == ret)
+        ret = ::pthread_cond_timedwait(&pdata_->cond_, &pdata_->mutex_, &ts);
 
-        return 0 == ret;
-    }
-    else
-    {
-#ifdef __APPLE__
-            return 0 == sem_timedwait(pdata_->psem_, ms);
-#else
-            return 0 == sem_timedwait(&pdata_->sem_, &ts);
-#endif
-    }
-//#endif
+    bool notified = pdata_->notified_;
+    pdata_->notified_ = false;
+    return notified;
 }
 
 void Lock::notify()
 {
-    pdata_->notify_ = true;
-#ifdef __APPLE__
-    ::sem_post(pdata_->psem_);
-#else
-    ::sem_post(&pdata_->sem_);
-#endif
+    PthreadMutexGuard guard(pdata_->mutex_);
+    pdata_->notified_ = true;
+    ::pthread_cond_signal(&pdata_->cond_);
 }
 
 struct Thread::ThreadData
 {
     typedef UtilFunction<void ()> ThreadFunc;
     ThreadData(ThreadFunc tf) :
-        tf_(tf)
+        tf_(tf),
+        joinable_(false)
     {}
     ThreadFunc tf_;
     pthread_t a_thread_;
+    bool joinable_;
 };
 
 Thread::Thread(ThreadFunc tf) :
@@ -343,49 +304,55 @@ Thread::Thread(ThreadFunc tf) :
 {}
 
 Thread::~Thread()
-{}
+{
+    if (pdata_->joinable_)
+        ::pthread_detach(pdata_->a_thread_);
+}
 
 bool Thread::start(size_t stack_size)
 {
-    ThreadFunc* pcf = new ThreadFunc(pdata_->tf_);
-
-    int attr_ret(-1);
-    pthread_attr_t attr;
-    pthread_attr_t* pattr = 0;
-
-    if (stack_size > 0)
+    if (pdata_->joinable_)
     {
-        pthread_attr_t attr;
-        attr_ret = pthread_attr_init(&attr);
-        if(0 == attr_ret)
-        {
-            if(0 == pthread_attr_setstacksize(&attr, stack_size))
-            {
-                pattr = &attr;
-            }
-        }
+        ::pthread_detach(pdata_->a_thread_);
+        pdata_->joinable_ = false;
     }
 
-    int res = ::pthread_create(&pdata_->a_thread_, pattr, (void* (*)(void*))Thread::threadFunc, pcf);
+    pthread_attr_t attr;
+    if (0 != ::pthread_attr_init(&attr))
+        return false;
+    //fall back to default stack size if the given one is invalid
+    if (stack_size > 0)
+        ::pthread_attr_setstacksize(&attr, stack_size);
 
-    if (0 == attr_ret)
-        pthread_attr_destroy(&attr);
+    ThreadFunc* pcf = new ThreadFunc(pdata_->tf_);
+    int res = ::pthread_create(&pdata_->a_thread_, &attr, (void* (*)(void*))Thread::threadFunc, pcf);
+    ::pthread_attr_destroy(&attr);
 
-    return (0 == res) ? true : false;
+    if (0 != res)
+    {
+        delete pcf;
+        return false;
+    }
+
+    pdata_->joinable_ = true;
+    return true;
 }
 
 void Thread::join()
 {
-    void* pthread_result(0);
-    ::pthread_join(pdata_->a_thread_, &pthread_result);
-    //return (0 == res) ? true : false;
+    if (!pdata_->joinable_)
+        return;
+
+    ::pthread_join(pdata_->a_thread_, NULL);
+    pdata_->joinable_ = false;
 }
 
 void Thread::kill()
 {
 	//not define _ANDROID_ !!!
 #ifndef _ANDROID_
-    pthread_cancel(pdata_->a_thread_);
+    if (pdata_->joinable_)
+        pthread_cancel(pdata_->a_thread_);
 #endif
 }
 
@@ -405,7 +372,6 @@ unsigned int Thread::threadFunc(void* param)
     UtilAutoPtr<ThreadFunc> ap_tf(reinterpret_cast<ThreadFunc*>(param));
     if(*ap_tf)
         (*ap_tf)();
-    ::pthread_exit(0);
     return 0;
 }
 #endif //_PLATFORM_LINUX_
