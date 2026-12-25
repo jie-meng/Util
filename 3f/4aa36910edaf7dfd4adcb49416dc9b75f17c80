@@ -1,0 +1,19 @@
+src/util/base/time.cpp
+  s_15ea1a55b04c94::t_8dd0d7cbef3dcc 5,144-145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3f4aa36910edaf7dfd4adcb49416dc9b75f17c80",
+  "prompts": {},
+  "sessions": {
+    "s_15ea1a55b04c94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3bf0a180-e0e4-4300-ba17-0e6e76ec9ef5",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
