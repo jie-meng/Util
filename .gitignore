@@ -4,9 +4,11 @@
 
 Util
 luaexec
+util_tests
 !Util/
 !luaexec/
 
+build/
 Debug/
 Release/
 .vscode/

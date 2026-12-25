@@ -14,13 +14,12 @@ end
 
 function Tools.make()
     local application = './luaexec'
-    local cmake_cmd = 'cmake .'
-    local make_cmd = 'make'
+    local cmake_cmd = 'cmake -S . -B build'
+    local make_cmd = 'cmake --build build'
 
     if Tools.isPlatformWindows() then
         application = 'luaexec.exe'
-        cmake_cmd = 'cmake -G "MinGW Makefiles'
-        make_cmd = 'mingw32-make'
+        cmake_cmd = cmake_cmd .. ' -G "MinGW Makefiles"'
     end
 
     print('Make started ...\n')

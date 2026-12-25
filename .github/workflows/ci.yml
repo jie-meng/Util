@@ -35,4 +35,4 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
-      - run: python make_and_test.py ci
+      - run: python make_and_test.py

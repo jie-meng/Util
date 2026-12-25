@@ -1,24 +1,16 @@
 #include "util/luaextend.hpp"
-#include "tests/unittest_hoster.hpp"
 
 using namespace std;
 using namespace util;
 
-const string kVersion = "1.5.1";
+const string kVersion = "1.6.0";
 
 int main(int argc, char* argv[])
 {
-    if (argc > 1 && strAreEqual("$", argv[1]))
+    if (argc == 1)
     {
-        return UnitTestHoster::getInstance().run() ? 0 : -1;
+        printLine("---------------------------------\nluaexec (version: " + kVersion + ")\n---------------------------------");
     }
-    else
-    {
-        if (argc == 1)
-        {
-            printLine("---------------------------------\nluaexec (version: " + kVersion + ")\n---------------------------------");
-        }
 
-        return luaExecutor(argc, argv);
-    }
+    return luaExecutor(argc, argv);
 }

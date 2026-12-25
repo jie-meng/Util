@@ -238,7 +238,7 @@ void TestCaseFile::testListFile()
 void TestCaseFile::testIsTextFile()
 {
     assertFalse(isTextFile(""), ASSERT_POSITION);
-    assertTrue(isTextFile("Makefile"), ASSERT_POSITION);
+    assertTrue(isTextFile("LICENSE"), ASSERT_POSITION);
     assertTrue(isTextFile("CMakeLists.txt"), ASSERT_POSITION);
     assertTrue(isTextFile("make.py"), ASSERT_POSITION);
 }

@@ -1,22 +1,19 @@
 import os
+import subprocess
 import sys
-import shutil
-import platform
+
+BUILD_DIR = 'build'
 
 def make():
-    ret = -1
-    if platform.system().lower().find('windows') >= 0:
-        os.system('cmake -G "MinGW Makefiles" .')
-        ret = os.system('mingw32-make')
+    configure = ['cmake', '-S', '.', '-B', BUILD_DIR]
+    if os.name == 'nt':
+        configure += ['-G', 'MinGW Makefiles']
 
-    else:
-        os.system("cmake .")
-        ret = os.system("make")
+    ret = subprocess.call(configure)
+    if ret != 0:
+        return ret
 
-    return ret
+    return subprocess.call(['cmake', '--build', BUILD_DIR, '--parallel', str(os.cpu_count() or 1)])
 
 if __name__ == "__main__":
-    if make() != 0:
-        sys.exit(-1)
-
-    sys.exit(0)
+    sys.exit(1 if make() != 0 else 0)
