@@ -1,6 +1,6 @@
 ## Util
 
-[![Build Status](https://travis-ci.org/jie-meng/Util.svg?branch=master)](https://travis-ci.org/jie-meng/Util)
+[![CI](https://github.com/jie-meng/Util/actions/workflows/ci.yml/badge.svg)](https://github.com/jie-meng/Util/actions/workflows/ci.yml)
 
 A ligthweight cross-platform C++ library. 
 
@@ -41,6 +41,8 @@ Run "./luaexec install_luaexeclib.lua" on terminal, it will install the libs in 
 ### How to do unittest
 
 Run "python make_and_test.py". All cpp tests and lua test will run.
+
+It installs luaexeclib to the lua system searching path. Run "python make_and_test.py ci" to test without installing anything.
 
 ### How to test on linux if you are using MacOS or Windows
 
