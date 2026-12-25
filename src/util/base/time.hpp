@@ -1,6 +1,7 @@
 #ifndef UTIL_TIME_HPP
 #define UTIL_TIME_HPP
 
+#include <stdint.h>
 #include <ctime>
 #include <string>
 

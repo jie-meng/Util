@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.10)
 
 set(APP_NAME luaexec)
 project(${APP_NAME})
@@ -31,7 +31,7 @@ if (UNIX)
 elseif (WIN32)
     add_definitions(-D_PLATFORM_WINDOWS_)
     add_definitions(-DLUA_USE_WINDOWS)
-    target_link_libraries(${APP_NAME} ws2_32 Shlwapi)
+    target_link_libraries(${APP_NAME} ws2_32 shlwapi)
 endif ()
 
 #cmake -DCMAKE_BUILD_TYPE=Debug ..
