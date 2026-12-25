@@ -58,6 +58,11 @@ Json& Json::operator=(const Json& js)
     return *this;
 }
 
+static_assert((int)Json::string == (int)json::value_t::string
+        && (int)Json::number_float == (int)json::value_t::number_float
+        && (int)Json::discarded == (int)json::value_t::discarded,
+    "Json::JsonType must match nlohmann::json::value_t");
+
 Json::JsonType Json::getType()
 {
     return (JsonType)pdata_->js_.type();

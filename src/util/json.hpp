@@ -10,6 +10,7 @@ namespace util
 class Json
 {
 public:
+    //must match the order of nlohmann::json::value_t
     enum JsonType
     {
         null,            ///< null value
@@ -20,6 +21,7 @@ public:
         number_integer,  ///< number value (signed integer)
         number_unsigned, ///< number value (unsigned integer)
         number_float,    ///< number value (floating-point)
+        binary,          ///< binary array (bytes), never produced by parsing text
         discarded        ///< discarded by the the parser callback function
     };
     
