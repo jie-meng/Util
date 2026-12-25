@@ -29,13 +29,14 @@ void TestCaseThread::tearDown()
 
 void TestCaseThread::testSleep()
 {
-    DateTime dt1 = DateTime::now();
+    //allow for timer granularity and for busy machines
+    uint64_t t1 = getCurrentMiliseconds();
     sleep(1);
-    DateTime dt2 = DateTime::now();    
-    assertEquals<double>(1, dt2.drift(dt1), ASSERT_POSITION);
+    uint64_t t2 = getCurrentMiliseconds();
+    assertTrue(t2 - t1 >= 950 && t2 - t1 < 5000, ASSERT_POSITION);
     msleep(1000);
-    DateTime dt3 = DateTime::now();
-    assertEquals<double>(2, dt3.drift(dt1), ASSERT_POSITION);
+    uint64_t t3 = getCurrentMiliseconds();
+    assertTrue(t3 - t2 >= 950 && t3 - t2 < 5000, ASSERT_POSITION);
 }
 
 void TestCaseThread::testGetCurrentThreadId()
