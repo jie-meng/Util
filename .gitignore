@@ -19,3 +19,6 @@ CMakeFiles/
 CMakeCache.txt
 
 tags
+
+.DS_Store
+.ccls-cache/
