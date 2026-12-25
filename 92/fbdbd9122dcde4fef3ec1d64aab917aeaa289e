@@ -1,0 +1,73 @@
+src/util/net.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 51,119,242
+src/util/trace/informationthread.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 41
+src/util/thread.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 27,55,62,73,82,100,130,143
+src/util/lua/extend/lprocessext.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 64
+src/util/lua/extend/lthreadext.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 73
+src/util/luaextend.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 185-186
+  s_15ea1a55b04c94::t_d9b338c75af9ba 86-89
+src/tests/testcase_factory.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 64,103-104,107,110,114
+src/util/process.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 94-95,385-386
+src/tests/testcase_timer.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 49
+src/util/any.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 166
+src/util/base/out.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 8
+src/util/base/baseclass.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 111,113,117
+src/util/json.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 68
+CMakeLists.txt
+  s_15ea1a55b04c94::t_9f655808737f9f 6
+  s_15ea1a55b04c94::t_131d1ff0bf924d 7-9
+src/util/unittest.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 14,24,26,218,314,323,342,355
+src/util/timer.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 54
+src/util/base/out.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 12
+src/util/iterator.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 79
+src/util/cmdline.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 21,47
+src/util/csv.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 32
+src/util/regex.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 34
+src/tests/testcase_thread.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 54,137,176,178,202,210,233
+src/util/thread.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 101,151,292,372
+src/util/process.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 17,31
+src/util/trace/tracemgr.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 28
+src/util/factory.hpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 48,95
+src/util/csv.cpp
+  s_15ea1a55b04c94::t_f9f3da1bb28e36 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "92fbdbd9122dcde4fef3ec1d64aab917aeaa289e",
+  "prompts": {},
+  "sessions": {
+    "s_15ea1a55b04c94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3bf0a180-e0e4-4300-ba17-0e6e76ec9ef5",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Jie Meng <jmengxy@gmail.com>"
+    }
+  }
+}
