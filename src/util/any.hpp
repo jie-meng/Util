@@ -163,7 +163,7 @@ namespace util
     class bad_any_cast : public std::bad_cast
     {
     public:
-        virtual const char * what() const throw()
+        virtual const char * what() const noexcept
         {
             return "util::bad_any_cast: "
                    "failed conversion using util::any_cast";

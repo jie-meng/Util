@@ -76,7 +76,7 @@ private:
         typename Collection::iterator it_;
     };
 private:
-    UtilAutoPtr< ImplBase<T> > pimpl_;
+    std::unique_ptr< ImplBase<T> > pimpl_;
 };
 
 template <typename T, class Collection>

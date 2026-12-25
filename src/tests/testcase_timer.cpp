@@ -46,7 +46,7 @@ void TestCaseTimer::bindFunc()
 void TestCaseTimer::testFuncTimer()
 {
     count_ = 0;
-    FuncTimer ft(UtilBind(&TestCaseTimer::bindFunc, this));
+    FuncTimer ft(std::bind(&TestCaseTimer::bindFunc, this));
     assertTrue(ft.start(0, 200), ASSERT_POSITION);
     msleep(800);
     ft.stop();

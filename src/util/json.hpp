@@ -65,7 +65,7 @@ public:
     std::vector<Json> toArray() const;
 private:
     struct JsonData;
-    UtilAutoPtr<JsonData> pdata_;
+    std::unique_ptr<JsonData> pdata_;
 };
 
 inline std::string toString(const Json& js)

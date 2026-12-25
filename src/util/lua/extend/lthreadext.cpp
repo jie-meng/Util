@@ -70,7 +70,7 @@ static int threadCreate(lua_State* plua_state)
         args.push_back(luaToAny(plua_state, i));
     
     LuaObject<Thread>* p = luaNewEmptyObject<Thread>(plua_state, kThreadHandle);
-    p->setData(new Thread(UtilBind(threadFunc, file, func, args)));
+    p->setData(new Thread(std::bind(threadFunc, file, func, args)));
 
     return 1;
 }

@@ -108,13 +108,13 @@ template<> struct CompileTimeError<true> {};
 class Exception : public std::exception
 {
 public:
-    explicit Exception(const std::string& message) throw() : name_("Exception"), message_(message)
+    explicit Exception(const std::string& message) noexcept : name_("Exception"), message_(message)
     {}
-    virtual ~Exception() throw() {}
+    virtual ~Exception() noexcept {}
 public:
     inline std::string getName() const { return name_; }
     inline std::string getMessage() const { return message_; }
-    virtual const char* what() const throw()
+    virtual const char* what() const noexcept
     { name_message_ = name_ + " : " + message_; return name_message_.c_str(); }
     virtual Exception* clone() const { return new Exception(getMessage()); }
 protected:

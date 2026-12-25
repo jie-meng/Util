@@ -98,7 +98,7 @@ void Lock::notify()
 
 struct Thread::ThreadData
 {
-    typedef UtilFunction<void ()> ThreadFunc;
+    typedef std::function<void ()> ThreadFunc;
     ThreadData(ThreadFunc tf) :
         tf_(tf),
         hthread_(0),
@@ -148,7 +148,7 @@ unsigned int Thread::threadFunc(void* param)
 {
     if (!param)
         return -1;
-    UtilAutoPtr<ThreadFunc> ap_tf(reinterpret_cast<ThreadFunc*>(param));
+    std::unique_ptr<ThreadFunc> ap_tf(reinterpret_cast<ThreadFunc*>(param));
     if(*ap_tf)
         (*ap_tf)();
 
@@ -289,7 +289,7 @@ void Lock::notify()
 
 struct Thread::ThreadData
 {
-    typedef UtilFunction<void ()> ThreadFunc;
+    typedef std::function<void ()> ThreadFunc;
     ThreadData(ThreadFunc tf) :
         tf_(tf),
         joinable_(false)
@@ -369,7 +369,7 @@ unsigned int Thread::threadFunc(void* param)
     if (0 != res)
         return -1;
 #endif
-    UtilAutoPtr<ThreadFunc> ap_tf(reinterpret_cast<ThreadFunc*>(param));
+    std::unique_ptr<ThreadFunc> ap_tf(reinterpret_cast<ThreadFunc*>(param));
     if(*ap_tf)
         (*ap_tf)();
     return 0;

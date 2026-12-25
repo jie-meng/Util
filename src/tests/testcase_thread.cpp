@@ -51,7 +51,7 @@ void threadFunc(unsigned long* pthreadId)
 void TestCaseThread::testThread()
 {
     unsigned long threadId = 0;
-    Thread td(UtilBind(threadFunc, &threadId));
+    Thread td(std::bind(threadFunc, &threadId));
     assertTrue(td.start(), ASSERT_POSITION);
     td.join();
     assertTrue(threadId > 0, ASSERT_POSITION);
@@ -134,7 +134,7 @@ void TestCaseThread::synchronizeMethod()
 void TestCaseThread::testMutex()
 {
     number_ = 0;
-    Thread td(UtilBind(&TestCaseThread::synchronizeMethod, this));
+    Thread td(std::bind(&TestCaseThread::synchronizeMethod, this));
     assertTrue(td.start(), ASSERT_POSITION);
     {
         Synchronize sc(mutex_);
@@ -173,9 +173,9 @@ void TestCaseThread::lockThread1()
 void TestCaseThread::testLock()
 {
     lockStr_.clear();
-    Thread td0(UtilBind(&TestCaseThread::lockThread0, this));
+    Thread td0(std::bind(&TestCaseThread::lockThread0, this));
     assertTrue(td0.start(), ASSERT_POSITION);
-    Thread td1(UtilBind(&TestCaseThread::lockThread1, this));
+    Thread td1(std::bind(&TestCaseThread::lockThread1, this));
     assertTrue(td1.start(), ASSERT_POSITION);
     msleep(30);
     lock0_.notify();
@@ -199,7 +199,7 @@ void TestCaseThread::lockTimedWaitThread(bool timeout)
 void TestCaseThread::testLockTimedWait()
 {
     number_ = 0;
-    Thread td(UtilBind(&TestCaseThread::lockTimedWaitThread, this, true));
+    Thread td(std::bind(&TestCaseThread::lockTimedWaitThread, this, true));
     assertTrue(td.start(), ASSERT_POSITION);
     msleep(400);
     assertEquals<int>(0, number_, ASSERT_POSITION);
@@ -207,7 +207,7 @@ void TestCaseThread::testLockTimedWait()
     assertEquals<int>(1, number_, ASSERT_POSITION);
 
     number_ = 0;
-    Thread td1(UtilBind(&TestCaseThread::lockTimedWaitThread, this, false));
+    Thread td1(std::bind(&TestCaseThread::lockTimedWaitThread, this, false));
     assertTrue(td1.start(), ASSERT_POSITION);
     msleep(600);
     assertEquals<int>(0, number_, ASSERT_POSITION);
@@ -230,7 +230,7 @@ void TestCaseThread::testLockNoReset()
 {
     number_ = 0;
     lock3_.notify();
-    Thread td(UtilBind(&TestCaseThread::lockThread2, this));
+    Thread td(std::bind(&TestCaseThread::lockThread2, this));
     assertTrue(td.start(), ASSERT_POSITION);
     msleep(300);
     assertEquals(1, number_, ASSERT_POSITION);

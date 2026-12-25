@@ -91,8 +91,8 @@ struct Process::ProcessImpl
         stderr_write_pipe_(NULL),
         stdin_read_pipe_(NULL),
         stdin_write_pipe_(NULL),
-        read_output_thread_(UtilBind(&ProcessImpl::readOutput, this)),
-        read_error_thread_(UtilBind(&ProcessImpl::readError, this)),
+        read_output_thread_(std::bind(&ProcessImpl::readOutput, this)),
+        read_error_thread_(std::bind(&ProcessImpl::readError, this)),
         output_func_(0)
     {
         memset(&pi_, 0, sizeof(pi_));
@@ -382,8 +382,8 @@ struct Process::ProcessImpl
 {
     ProcessImpl() :
         pid_(0),
-        read_output_thread_(UtilBind(&ProcessImpl::readOutput, this)),
-        read_error_thread_(UtilBind(&ProcessImpl::readError, this)),
+        read_output_thread_(std::bind(&ProcessImpl::readOutput, this)),
+        read_error_thread_(std::bind(&ProcessImpl::readError, this)),
         output_func_(0)
     {
         memset(input_pipe_, 0, sizeof(input_pipe_));

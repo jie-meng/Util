@@ -14,7 +14,7 @@ bool executeProcessAsyn(const std::string& cmdline, const std::string& cur_path 
 
 class Process
 {
-    typedef UtilFunction<void (const std::string&)> OutputFunc;
+    typedef std::function<void (const std::string&)> OutputFunc;
 public:
     Process();
     ~Process();
@@ -28,7 +28,7 @@ public:
     bool isRunning();
 private:
     struct ProcessImpl;
-    UtilAutoPtr<ProcessImpl> impl_;
+    std::unique_ptr<ProcessImpl> impl_;
 private:
     DISALLOW_COPY_AND_ASSIGN(Process)
 };

@@ -9,7 +9,7 @@
 namespace util
 {
 
-PrintFunc print_func = UtilBind(&stdPrint, _1);
+PrintFunc print_func = std::bind(&stdPrint, _1);
 
 std::string memContent(char* buf, size_t bytes)
 {

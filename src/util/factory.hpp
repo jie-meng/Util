@@ -45,7 +45,7 @@ template
 <
     class AbstractProduct,
     typename IdentifierType,
-    typename ProductCreator = UtilFunction<AbstractProduct* ()>,
+    typename ProductCreator = std::function<AbstractProduct* ()>,
     template<typename, class>
         class FactoryErrorPolicy = FactoryCreateFail
 >
@@ -92,7 +92,7 @@ private:
 template
 <
     class AbstractProduct,
-    class ProductCreator = UtilFunction<AbstractProduct* (AbstractProduct*)>,
+    class ProductCreator = std::function<AbstractProduct* (AbstractProduct*)>,
     template<typename, class>
         class FactoryErrorPolicy = FactoryCreateFail
 >

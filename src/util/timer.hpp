@@ -51,7 +51,7 @@ private:
 
 class FuncTimer : public Timer
 {
-    typedef UtilFunction<void ()> TimerTask;
+    typedef std::function<void ()> TimerTask;
 public:
     explicit FuncTimer(TimerTask timer_task) :
         timer_task_(timer_task) {}

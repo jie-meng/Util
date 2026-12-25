@@ -48,7 +48,7 @@ private:
     SocketStartup();
     ~SocketStartup();
     struct SocketStartupImpl;
-    UtilAutoPtr<SocketStartupImpl> pimpl_;
+    std::unique_ptr<SocketStartupImpl> pimpl_;
 private:
     DISALLOW_COPY_AND_ASSIGN(SocketStartup)
 };
@@ -116,7 +116,7 @@ private:
     { return getAddrInfo(ip, toString(port)); }
 private:
     struct SocketData;
-    UtilAutoPtr<SocketData> pdata_;
+    std::unique_ptr<SocketData> pdata_;
 private:
     DISALLOW_COPY_AND_ASSIGN(Socket)
 };
@@ -239,7 +239,7 @@ private:
     size_t recvEnoughBytes(char* buf, size_t cur_len, size_t need_len, size_t conn);
 private:
     struct StreamSocketImpl;
-    UtilAutoPtr<StreamSocketImpl> pimpl_;
+    std::unique_ptr<StreamSocketImpl> pimpl_;
 private:
     DISALLOW_COPY_AND_ASSIGN(StreamSocket)
 };

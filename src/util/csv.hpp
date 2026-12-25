@@ -29,7 +29,7 @@ public:
     bool addRow(const std::vector<std::string>& vec);
 private:
     struct CsvImpl;
-    UtilAutoPtr<CsvImpl> pimpl_;
+    std::unique_ptr<CsvImpl> pimpl_;
 private:
     DISALLOW_COPY_AND_ASSIGN(Csv)
 };

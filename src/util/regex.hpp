@@ -31,7 +31,7 @@ public:
     std::string getMatchedGroup(const std::string& name) const;
 private:
     struct RegexData;
-    UtilAutoPtr<RegexData> pdata_;
+    std::unique_ptr<RegexData> pdata_;
 private:
     DISALLOW_COPY_AND_ASSIGN(Regex)
 };

@@ -5,7 +5,7 @@ namespace util
 {
 
 //print
-typedef UtilFunction<void (const std::string& str)> PrintFunc;
+typedef std::function<void (const std::string& str)> PrintFunc;
 extern PrintFunc print_func;
 
 template <typename T>

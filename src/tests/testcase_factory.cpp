@@ -61,7 +61,7 @@ void TestCaseFactory::testFactory()
     assertTrue(factory.Register("B", [] () { return new B(); }), ASSERT_POSITION);
     assertTrue(factory.Register("C", [] () { return new C(); }), ASSERT_POSITION);
     
-    UtilAutoPtr<Model> m(factory.createObject("Model"));
+    std::unique_ptr<Model> m(factory.createObject("Model"));
     assertNotNull(m.get(), ASSERT_POSITION);
     assertEquals<string>("Model", m->getName(), ASSERT_POSITION);
     assertEquals<int>(0, m->getValue(), ASSERT_POSITION);
@@ -100,18 +100,18 @@ void TestCaseFactory::testCloneFactory()
     assertTrue(factory.Register(typeid(A), [] (Model* m) { auto p = new A(); p->setName(m->getName()); return p; }), ASSERT_POSITION);
     assertTrue(factory.Register(typeid(B), [] (Model* m) { auto p = new B(); p->setValue(m->getValue()); return p; }), ASSERT_POSITION);
     
-    UtilAutoPtr<Model> model(new Model("ModelX", -1));
-    UtilAutoPtr<Model> a(new A());
+    std::unique_ptr<Model> model(new Model("ModelX", -1));
+    std::unique_ptr<Model> a(new A());
     a->setName("AX");
     a->setValue(22);
-    UtilAutoPtr<Model> b(new B());
+    std::unique_ptr<Model> b(new B());
     b->setName("BX");
     b->setValue(33);
-    UtilAutoPtr<Model> c(new C());
+    std::unique_ptr<Model> c(new C());
     c->setName("CX");
     c->setValue(44);
     
-    UtilAutoPtr<Model> m(factory.createObject(model.get()));
+    std::unique_ptr<Model> m(factory.createObject(model.get()));
     assertNotNull(m.get(), ASSERT_POSITION);
     assertEquals<string>("ModelX", m->getName(), ASSERT_POSITION);
     assertEquals<int>(-1, m->getValue(), ASSERT_POSITION);

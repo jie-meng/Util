@@ -11,7 +11,7 @@ namespace util
 {
 
 #define REGISTER_TEST_FUNCTION(className, functionName) \
-    registerTestFunction(#functionName, UtilBind(&className::functionName, this));
+    registerTestFunction(#functionName, std::bind(&className::functionName, this));
     
 #define ASSERT_POSITION util::strFormat("File: %s, Line: %d", __FILE__, __LINE__)
 
@@ -21,9 +21,9 @@ class TestCase;
 class AssertFailException : public Exception
 {
 public:
-    explicit AssertFailException(const std::string& message) throw() : Exception(message)
+    explicit AssertFailException(const std::string& message) noexcept : Exception(message)
     { setName("AssertFailException"); }
-    virtual ~AssertFailException() throw() {}
+    virtual ~AssertFailException() noexcept {}
 public:
     virtual Exception* clone() const { return new AssertFailException(getMessage()); }
 };
@@ -215,7 +215,7 @@ private:
     DISALLOW_COPY_AND_ASSIGN(AutoSetupTearDown)
 };
 
-typedef UtilFunction<void ()> TestFunction;
+typedef std::function<void ()> TestFunction;
 typedef std::map<std::string, TestFunction> TestFunctionMap;
 
 #define TESTCASE_DECLARE(className) \
@@ -311,7 +311,7 @@ public:
     virtual void printLine(const char* fmt, ...);
 private:
     struct UdpPrinterData;
-    UtilAutoPtr<UdpPrinterData> pdata_;
+    std::unique_ptr<UdpPrinterData> pdata_;
 };
 
 class ResultPrinter : public TestListener
@@ -320,7 +320,7 @@ public:
     ResultPrinter();
     ~ResultPrinter();
 public:
-    inline void setPrinter(UtilAutoPtr<Printer>& printer) { autoPtrMove(printer_, printer); }
+    inline void setPrinter(std::unique_ptr<Printer>& printer) { printer_ = std::move(printer); }
 
     void print(TestResult* presult, unsigned long run_time);
     void printWaitPrompt();
@@ -339,7 +339,7 @@ protected:
     void printDefectHeader(TestFailure* ptest_failure, size_t count);
     void printDefectTrace(TestFailure* ptest_failure);
 private:
-    UtilAutoPtr<Printer> printer_;
+    std::unique_ptr<Printer> printer_;
 private:
     DISALLOW_COPY_AND_ASSIGN(ResultPrinter)
 };
@@ -352,7 +352,7 @@ public:
     ~TestRunner() {};
 public:
     inline bool isSuccess() { return result_.isSuccess(); }
-    inline void setPrinter(UtilAutoPtr<Printer> printer) { printer_.setPrinter(printer); }
+    inline void setPrinter(std::unique_ptr<Printer> printer) { printer_.setPrinter(printer); }
     inline void run(Test& test) { doRun(test); }
     inline void doRun(Test& test) { doRun(test, false); }
     void doRun(Test& test, bool wait);

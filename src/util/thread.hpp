@@ -24,7 +24,7 @@ public:
     void unlock();
 private:
     struct MutexData;
-    UtilAutoPtr<MutexData> pdata_;
+    std::unique_ptr<MutexData> pdata_;
 private:
     DISALLOW_COPY_AND_ASSIGN(Mutex)
 };
@@ -52,14 +52,14 @@ public:
     void notify();
 private:
     struct LockData;
-    UtilAutoPtr<LockData> pdata_;
+    std::unique_ptr<LockData> pdata_;
 private:
     DISALLOW_COPY_AND_ASSIGN(Lock)
 };
 
 class Thread
 {
-    typedef UtilFunction<void ()> ThreadFunc;
+    typedef std::function<void ()> ThreadFunc;
 public:
     explicit Thread(ThreadFunc tf);
     ~Thread();
@@ -70,7 +70,7 @@ private:
     static unsigned int threadFunc(void* param);
 private:
     struct ThreadData;
-    UtilAutoPtr<ThreadData> pdata_;
+    std::unique_ptr<ThreadData> pdata_;
 private:
     DISALLOW_COPY_AND_ASSIGN(Thread)
 };
@@ -79,7 +79,7 @@ class WorkerThread
 {
 public:
     WorkerThread() :
-        thread_(UtilBind(&WorkerThread::run, this))
+        thread_(std::bind(&WorkerThread::run, this))
     {}
     virtual ~WorkerThread() {}
     inline bool start() { return thread_.start(); }
@@ -97,7 +97,7 @@ template <typename T>
 class MsgThread
 {
 public:
-    typedef UtilSharedPtr<T> MsgPtr;
+    typedef std::shared_ptr<T> MsgPtr;
     explicit MsgThread();
     virtual ~MsgThread();
     inline bool isRunning() const { return is_running_; }
@@ -127,7 +127,7 @@ private:
     bool isEmpty();
     void resetKeyIfEmpty();
 private:
-    UtilAutoPtr<Thread> pthread_;
+    std::unique_ptr<Thread> pthread_;
     std::deque<MsgPtr> msg_queqe_;
     std::atomic<bool> is_running_;
     std::atomic<bool> key_;
@@ -140,7 +140,7 @@ private:
 
 template <typename T>
 MsgThread<T>::MsgThread() :
-    pthread_(new Thread(UtilBind(&MsgThread::run, this))),
+    pthread_(new Thread(std::bind(&MsgThread::run, this))),
     is_running_(false),
     key_(false)
 {}

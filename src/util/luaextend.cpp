@@ -83,7 +83,10 @@ private:
 
 void luaCreateLib(lua_State* plua_state, LuaReg* lr)
 {
-    luaL_newlib(plua_state, (luaL_Reg*)lr);
+    //luaL_newlib needs a real array to compute its size, lr is a pointer here
+    luaL_checkversion(plua_state);
+    lua_newtable(plua_state);
+    luaL_setfuncs(plua_state, (luaL_Reg*)lr, 0);
 }
 
 void openUtilExtendLibs(lua_State* plua_state)
@@ -179,8 +182,8 @@ int luaExecutor(int argc, char* argv[])
 
         DgramSocket ds(Family_IPv4);
 
-        Thread td(UtilBind(luaExecuteThread, argv[1]));
-        CmdLine cl(UtilBind(luaExecuteCmder, &ds, "127.0.0.1", port, _1), "", exit_cmd);
+        Thread td(std::bind(luaExecuteThread, argv[1]));
+        CmdLine cl(std::bind(luaExecuteCmder, &ds, "127.0.0.1", port, _1), "", exit_cmd);
 
         td.start();
         cl.start();

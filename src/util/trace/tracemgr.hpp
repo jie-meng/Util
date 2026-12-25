@@ -25,7 +25,7 @@ public:
     void clearAllListeners();
 private:
     class TraceMgrImpl;
-    UtilAutoPtr<TraceMgrImpl> impl_;
+    std::unique_ptr<TraceMgrImpl> impl_;
 private:
     DISALLOW_COPY_AND_ASSIGN(TraceMgr)
 };

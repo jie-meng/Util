@@ -11,7 +11,7 @@ using namespace std;
 namespace util
 {
 
-typedef UtilSharedPtr< vector<string> > SpStrVec;
+typedef std::shared_ptr< vector<string> > SpStrVec;
 
 struct Csv::CsvImpl
 {

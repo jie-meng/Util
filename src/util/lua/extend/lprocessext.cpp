@@ -61,7 +61,7 @@ static int start(lua_State* plua_state)
                                                 luaToString(plua_state, 3, ""),
                                                 luaToBoolean(plua_state, 4, false),
                                                 luaToBoolean(plua_state, 5, false),
-                                                UtilBind(outputFunc,
+                                                std::bind(outputFunc,
                                                         luaToString(plua_state, 6, ""),
                                                         luaToString(plua_state, 7, ""),
                                                         _1,

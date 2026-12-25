@@ -18,7 +18,7 @@ namespace util
 //////////////////////////////////////////////////
 class CmdLine
 {
-    typedef UtilFunction<void (const std::string&)> CmdFunc;
+    typedef std::function<void (const std::string&)> CmdFunc;
 public:
     explicit CmdLine(CmdFunc func, const std::string& prompt = ">>>", const std::string quit_cmd = "quit", bool is_case_sensitive = false);
     ~CmdLine();
@@ -44,7 +44,7 @@ class CommonCmdLine
 {
 public:
     explicit CommonCmdLine(const std::string& prompt = ">>>", const std::string quit_cmd = "quit", bool is_case_sensitive = false) :
-        cmdline_(UtilBind(&CommonCmdLine::process, this, _1), prompt, quit_cmd, is_case_sensitive)
+        cmdline_(std::bind(&CommonCmdLine::process, this, _1), prompt, quit_cmd, is_case_sensitive)
     {}
     virtual ~CommonCmdLine() {}
 

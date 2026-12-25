@@ -38,7 +38,7 @@ unsigned int threadFunc(void* param)
 }
 
 InformationThread::InformationThread(bool listener_sync) :
-    thread_(UtilBind(threadFunc, this)),
+    thread_(std::bind(threadFunc, this)),
     is_running_(false),
     key_(false),
     listener_sync_(listener_sync)
